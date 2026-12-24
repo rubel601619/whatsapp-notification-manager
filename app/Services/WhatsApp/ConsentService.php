@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\DB;
 final class ConsentService
 {
     /** @param array<string, string> $evidence */
-    public function record(int $contactId, ConsentScope $scope, ConsentStatus $state, string $source, array $evidence): void
+    public function record(int $contactId, ConsentScope $scope, ConsentStatus $state, string $source, array $evidence, ?int $actorUserId = null): void
     {
-        DB::transaction(function () use ($contactId, $scope, $state, $source, $evidence): void {
+        DB::transaction(function () use ($contactId, $scope, $state, $source, $evidence, $actorUserId): void {
             WhatsAppContact::query()->lockForUpdate()->findOrFail($contactId);
             $now = now();
             $projection = DB::table('whatsapp_contact_consents')->where([
@@ -43,6 +43,7 @@ final class ConsentService
                 'state' => $state->value,
                 'source' => $source,
                 'evidence' => json_encode($evidence, JSON_THROW_ON_ERROR),
+                'actor_user_id' => $actorUserId,
                 'occurred_at' => $now,
                 'created_at' => $now,
             ]);

@@ -41,4 +41,10 @@ Use `--parameters=N` to enter positional template body values through hidden pro
 
 If a send becomes `outcome_unknown`, verify the outcome with Meta or the test recipient before initiating another send. At the end of testing, set `WHATSAPP_ENABLED=false`, refresh configuration, and restart the worker.
 
-Business-event notifications depend on approved triggers and access rules. The administrator UI, production retention, and live rollout remain later phases.
+## Open the administrator area
+
+Set `WHATSAPP_ADMIN_USER_IDS` in `.env` to a comma-separated list of verified application user IDs, then clear Laravel's configuration cache. Run the migrations and sign in as one of those users. Open **WhatsApp** in the sidebar or visit `/whatsapp`. The administrator and test-recipient allowlists are independent.
+
+The overview displays local queue and webhook activity. Configuration indicators report the presence of settings. Delivery confirmation comes from verified Meta events. Operators can filter messages, inspect attempts, cancel queued outbound sends, review template statuses, and record consent against a verified evidence reference.
+
+Business-event notifications depend on approved triggers and access rules. Production retention, alerting, and live rollout remain later phases.

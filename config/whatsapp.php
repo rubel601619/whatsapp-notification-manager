@@ -10,6 +10,7 @@ return [
     'waba_id' => env('WHATSAPP_WABA_ID', ''),
     'phone_hmac_key' => env('WHATSAPP_PHONE_HMAC_KEY', ''),
     'test_user_ids' => array_filter(array_map('trim', explode(',', (string) env('WHATSAPP_TEST_USER_IDS', '')))),
+    'admin_user_ids' => array_filter(array_map('trim', explode(',', (string) env('WHATSAPP_ADMIN_USER_IDS', '')))),
     'default_locale' => env('WHATSAPP_DEFAULT_LOCALE', 'en_US'),
     'queue' => env('WHATSAPP_QUEUE', 'whatsapp'),
     'connect_timeout' => max(1, min(10, (int) env('WHATSAPP_CONNECT_TIMEOUT_SECONDS', 5))),

@@ -282,6 +282,10 @@ Constraints and indexes:
 - Index: (`status`, `created_at`).
 - Foreign keys: message and webhook event use `restrictOnDelete()` until retention rules explicitly allow purge.
 
+### 3.10 `whatsapp_message_actions`
+
+The admin area uses `whatsapp_message_actions` to record message cancellations. It stores the action, timestamp, a required message UUID with a restricted foreign key, and an optional actor user ID cleared on account deletion. The action and message state change commit in the same transaction.
+
 ## 4. Optional tables, not part of v1
 
 Do not create these until the corresponding scope is approved:

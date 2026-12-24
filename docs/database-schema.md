@@ -33,7 +33,7 @@ One WhatsApp recipient profile per application user in v1. Current consent is ke
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | bigint unsigned | no | — | Primary key |
-| `user_id` | bigint unsigned | no | — | FK to `users.id`; unique in v1 |
+| `user_id` | bigint unsigned | yes | null | Unique FK to `users.id`; null when the user deletes their account |
 | `phone_number` | text | no | — | E.164 value encrypted by an application cast |
 | `phone_number_hmac` | char(64) | no | — | Unique keyed HMAC of normalized E.164 number |
 | `display_phone_last4` | char(4) | yes | null | Safe masked-display suffix |
@@ -51,7 +51,7 @@ Constraints and indexes:
 - Unique: `phone_number_hmac` among active records; choose a documented soft-delete reuse policy.
 - Index: `recipient_status`.
 - Index: `last_customer_message_at` only if service-window queries require it.
-- Foreign key: `user_id` references `users.id`; use `restrictOnDelete()` unless an approved anonymization workflow exists.
+- Foreign key: `user_id` references `users.id` with `nullOnDelete()`. A detached contact retains consent history and is ineligible for sending. Anonymization and purge follow the approved retention policy.
 
 `phone_number_hmac` uses a dedicated rotatable key, not the encrypted ciphertext and not plain SHA-256. Normalize to E.164 before encryption and HMAC calculation.
 
@@ -129,6 +129,7 @@ Local projection of templates approved or reviewed in Meta.
 | --- | --- | --- | --- | --- |
 | `id` | bigint unsigned | no | — | Primary key |
 | `meta_template_id` | varchar(100) | yes | null | Provider template identifier |
+| `waba_id` | varchar(100) | no | — | Account from which the template was synchronized |
 | `name` | varchar(512) | no | — | Meta template name |
 | `language` | varchar(16) | no | — | Template language/locale |
 | `category` | varchar(32) | no | — | `utility`, `marketing`, `authentication`, or provider value |
@@ -168,6 +169,7 @@ Canonical record for outbound notification intents and inbound customer messages
 | `source_id` | varchar(64) | yes | null | Domain record identifier |
 | `idempotency_key` | char(64) | yes | null | Required/unique for outbound notifications |
 | `meta_message_id` | varchar(255) | yes | null | Provider message ID; unique when present |
+| `sender_phone_number_id` | varchar(100) | yes | null | Configured Meta sending ID captured for outbound work |
 | `template_name_snapshot` | varchar(512) | yes | null | Name used for outbound send |
 | `template_language_snapshot` | varchar(16) | yes | null | Language used for outbound send |
 | `template_parameters` | longtext | yes | null | Encrypted JSON or separately encrypted value |
@@ -340,7 +342,7 @@ Each migration must have a safe `down()` method for an empty/non-production inst
 
 - Two scheduler runs cannot insert the same idempotency key.
 - Two deliveries of the same webhook cannot create duplicate status or inbound-message effects.
-- A contact opt-out and a queued send racing each other results in suppression, not a send.
+- Send claims and consent writes serialize on the contact row. An opt-out committed before the claim suppresses the send. An already claimed external send may be in flight.
 - An accepted API response without a webhook remains `accepted`, never `delivered`.
 - Out-of-order status events cannot downgrade `read` to `sent`.
 - Deleting a user cannot silently destroy consent or delivery evidence.

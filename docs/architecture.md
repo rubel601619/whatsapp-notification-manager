@@ -165,7 +165,8 @@ pending -> queued -> sending -> accepted -> sent -> delivered -> read
 
 ## 10. Retry and failure rules
 
-- Retry connection failures, timeouts, rate limits, and documented transient server errors with exponential backoff and jitter.
+- Retry rate limits and explicit transient provider rejections with exponential backoff and jitter.
+- Record timeouts, connection failures, interrupted workers, and other ambiguous send results as `outcome_unknown`. An automatic resend could deliver a second copy if Meta processed the original request.
 - Do not automatically retry invalid numbers, permission failures, rejected/missing templates, malformed parameters, opted-out recipients, or other permanent client errors.
 - Set a small, explicit maximum attempt count and a job retry deadline.
 - Re-check opt-in, recipient state, template status, and cancellation conditions immediately before every retry.
